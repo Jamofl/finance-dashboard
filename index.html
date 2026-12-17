@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投资助手 · Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #171d24; --panel2: #1e262f; --border: #2a333d;
+    --text: #e6e9ed; --muted: #8b96a3; --accent: #4f8cff;
+    --up: #f0484b; --down: #19b36b; --warn: #f5a524;
+  }
+  body.west { --up: #19b36b; --down: #f0484b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(15,20,25,.92); backdrop-filter: blur(8px); z-index: 10; }
+  header h1 { font-size: 18px; } header h1 span { color: var(--accent); }
+  .hdr-right { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 13px; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 16px; } nav a:hover { color: var(--text); }
+  .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--accent); } .btn.primary { background: var(--accent); border-color: var(--accent); }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 60px; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  section.full { grid-column: 1 / -1; }
+  .sec-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .sec-title h2 { font-size: 16px; } .sec-title small { color: var(--muted); font-weight: normal; margin-left: 8px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--muted); border: 1px solid var(--border); }
+  /* lesson */
+  .lesson h3 { font-size: 20px; margin: 6px 0 12px; }
+  .lesson .blk { margin-top: 12px; } .lesson .blk b { color: var(--accent); display: block; margin-bottom: 4px; font-size: 13px; }
+  .lesson p { line-height: 1.75; color: #cfd5dc; }
+  .lesson .myth { background: rgba(245,165,36,.08); border-left: 3px solid var(--warn); padding: 8px 12px; border-radius: 6px; }
+  .lesson-foot { display: flex; justify-content: space-between; margin-top: 16px; color: var(--muted); font-size: 12px; }
+  /* news */
+  .news-item { padding: 12px 0; border-bottom: 1px dashed var(--border); } .news-item:last-child { border: 0; }
+  .news-item h4 { font-size: 15px; margin-bottom: 6px; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .news-item h4 a.news-title { color: var(--text); text-decoration: none; }
+  .news-item h4 a.news-title:hover { color: var(--accent); text-decoration: underline; }
+  .news-item p { color: #cfd5dc; line-height: 1.6; font-size: 13px; }
+  .impact { font-size: 12px; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+  .impact.bull { background: color-mix(in srgb, var(--up) 18%, transparent); color: var(--up); }
+  .impact.bear { background: color-mix(in srgb, var(--down) 18%, transparent); color: var(--down); }
+  .impact.neutral { background: rgba(245,165,36,.15); color: var(--warn); }
+  .news-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .news-meta a { color: var(--accent); text-decoration: none; }
+  .rel { color: var(--warn); }
+  /* market */
+  .mkt-tabs { display: flex; gap: 6px; }
+  .mkt-tabs button.active { background: var(--accent); border-color: var(--accent); }
+  .mkt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .mkt-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .mkt-card .name { color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+  .mkt-card .px { font-size: 20px; font-weight: 600; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .mkt-card .chg { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .mkt-card svg { width: 100%; height: 36px; margin-top: 6px; }
+  .mood { margin-top: 14px; color: #cfd5dc; font-size: 13px; background: var(--panel2); padding: 10px 14px; border-radius: 8px; }
+  /* portfolio */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--panel2); border-radius: 10px; padding: 14px; border: 1px solid var(--border); }
+  .kpi .l { color: var(--muted); font-size: 12px; } .kpi .v { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .pf-body { display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+  th { color: var(--muted); font-weight: normal; font-size: 12px; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td .code { color: var(--muted); font-size: 11px; display: block; }
+  td .stale { color: var(--warn); font-size: 11px; }
+  tr:hover td { background: var(--panel2); }
+  .side h5 { font-size: 13px; margin-bottom: 10px; color: var(--muted); font-weight: normal; }
+  .donut-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .donut { width: 110px; height: 110px; border-radius: 50%; flex-shrink: 0; position: relative; }
+  .donut::after { content: ""; position: absolute; inset: 22px; background: var(--panel); border-radius: 50%; }
+  .legend div { font-size: 12px; margin: 3px 0; display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .legend span { color: var(--muted); margin-left: auto; padding-left: 8px; }
+  #nav-chart { width: 100%; height: 120px; background: var(--panel2); border-radius: 8px; }
+  .pf-filter { display: flex; gap: 8px; margin-bottom: 10px; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+  footer { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  /* modal */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal.show { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; width: 520px; max-width: 92vw; }
+  .modal-box h3 { margin-bottom: 14px; }
+  .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 34px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop:hover { border-color: var(--accent); color: var(--text); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .form-grid input, .form-grid select { background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 7px 9px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); padding: 8px 16px; border-radius: 8px; display: none; z-index: 60; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } .pf-body { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 <span>投资助手</span> Dashboard</h1>
+  <nav>
+    <a href="#lesson">今日一课</a><a href="knowledge.html">知识点大全</a><a href="#news">要闻</a><a href="#market">大盘</a><a href="#portfolio">账本</a>
+  </nav>
+  <div class="hdr-right">
+    <span id="today"></span>
+    <button class="btn" id="color-toggle" title="切换涨跌配色">红涨绿跌</button>
+  </div>
+</header>
+
+<main>
+  <!-- 今日一课 -->
+  <section id="lesson" class="lesson">
+    <div class="sec-title"><h2>📚 今日一课 <a class="tag" id="kb-link" href="knowledge.html" style="text-decoration:none;color:var(--accent);margin-left:8px">📖 知识点大全 →</a></h2><span class="tag">第 12 课 · 估值</span></div>
+    <h3>市盈率（PE）：贵不贵，先看它</h3>
+    <div class="blk"><b>概念</b><p>市盈率 = 股价 ÷ 每股收益，表示按当前盈利水平，投资者需要多少年才能"回本"。PE 越低通常越便宜，但要结合行业和成长性来看。</p></div>
+    <div class="blk"><b>举个例子</b><p>某公司股价 50 元，每股年赚 5 元，PE = 10 倍。如果另一家同行 PE 是 30 倍，说明市场愿意为它的未来增长付更高的价格。</p></div>
+    <div class="blk"><b>与你的关联</b><p>你持有的纳斯达克 100 ETF 当前 PE 约 33 倍，处于近 10 年 80% 分位，偏贵；沪深 300 PE 约 12.6 倍，处于 45% 分位，估值适中。</p></div>
+    <div class="blk"><p class="myth">⚠️ <b style="display:inline;color:var(--warn)">常见误区：</b>"PE 低就一定能买"。周期股在景气顶点时盈利最高、PE 最低，反而可能是风险最大的时候。</p></div>
+    <div class="lesson-foot"><span>下一课预告：市净率（PB）与银行股</span><a href="knowledge.html#c5" class="tag" style="text-decoration:none">查看估值指标全部章节 →</a></div>
+  </section>
+
+  <!-- 要闻 -->
+  <section id="news">
+    <div class="sec-title"><h2>🌍 今日要闻 <small>从 128 条中精选 4 条</small></h2><span class="tag">更新于 08:00</span></div>
+    <div id="news-list"></div>
+  </section>
+
+  <!-- 市场大盘 -->
+  <section id="market" class="full">
+    <div class="sec-title">
+      <h2>📊 市场大盘 <small>数据日期：2026-12-03 收盘</small></h2>
+      <div class="mkt-tabs" id="mkt-tabs"></div>
+    </div>
+    <div class="mkt-grid" id="mkt-grid"></div>
+    <div class="mood">💡 <b>市场情绪：</b>美股科技股反弹带动纳指走强；A 股缩量震荡，北向资金小幅净流入；避险情绪回落，黄金小幅回调。</div>
+  </section>
+
+  <!-- 持仓账本 -->
+  <section id="portfolio" class="full">
+    <div class="sec-title">
+      <h2>💼 持仓账本 <small>净值更新于 2026-12-03</small></h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="openModal('m-shot')">📷 截图导入</button>
+        <button class="btn" onclick="openModal('m-add')">＋ 手动添加</button>
+        <button class="btn" onclick="toast('CSV 导入：后端实现后可用')">⬆ CSV 导入</button>
+        <button class="btn primary" onclick="toast('已刷新（模拟数据）')">⟳ 刷新净值</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="pf-body">
+      <div>
+        <div class="pf-filter">
+          <select id="f-platform"><option value="">全部平台</option></select>
+          <select id="f-type"><option value="">全部类型</option></select>
+        </div>
+        <table>
+          <thead><tr>
+            <th data-k="name">名称</th><th data-k="platform">平台</th><th data-k="price">最新价/净值</th>
+            <th data-k="chg">当日涨跌</th><th data-k="value">市值(¥)</th><th data-k="pnl">浮动盈亏</th><th data-k="ret">收益率</th>
+          </tr></thead>
+          <tbody id="pf-tbody"></tbody>
+        </table>
+      </div>
+      <div class="side">
+        <h5>按资产类别</h5>
+        <div class="donut-wrap"><div class="donut" id="donut-type"></div><div class="legend" id="lg-type"></div></div>
+        <h5>按平台</h5>
+        <div class="donut-wrap"><div class="donut" id="donut-plat"></div><div class="legend" id="lg-plat"></div></div>
+        <h5>总资产走势（近 30 天）</h5>
+        <svg id="nav-chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+  </section>
+
+  <footer>以上内容仅供学习参考，不构成投资建议 · 当前为静态原型，所有数据均为模拟</footer>
+</main>
+
+<!-- 截图导入 -->
+<div class="modal" id="m-shot"><div class="modal-box">
+  <h3>📷 截图导入持仓</h3>
+  <div class="drop" onclick="toast('识别功能将在后端实现')">点击或拖拽上传持仓截图<br><small>支持支付宝 / 天天基金 / 券商 App / 银行 App</small></div>
+  <p style="color:var(--muted);font-size:12px;margin-top:10px">识别后会先展示结果供你确认，确认后才写入账本。</p>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('m-shot')">关闭</button></div>
+</div></div>
+
+<!-- 手动添加 -->
+<div class="modal" id="m-add"><div class="modal-box">
+  <h3>＋ 手动添加持仓</h3>
+  <div class="form-grid">
+    <label>平台<input id="a-platform" placeholder="如：支付宝"></label>
+    <label>类型<select id="a-type"><option>股票</option><option>场内基金</option><option>场外基金</option><option>其他</option></select></label>
+    <label>代码<input id="a-code" placeholder="如：510300"></label>
+    <label>名称<input id="a-name" placeholder="如：沪深300ETF"></label>
+    <label>持有份额<input id="a-qty" type="number" placeholder="1000"></label>
+    <label>成本价<input id="a-cost" type="number" step="0.0001" placeholder="3.85"></label>
+    <label>币种<select id="a-ccy"><option>CNY</option><option>USD</option><option>HKD</option></select></label>
+  </div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('m-add')">取消</button><button class="btn primary" onclick="addHolding()">保存</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- 模拟数据 ----------
+const FX = { CNY: 1, USD: 7.12, HKD: 0.915 };
+const news = [
+  { t: "美联储加息 25 个基点至 4.00%–4.25%，官员对 2027 年继续加息倾向增强", impact: "bear", tag: "利空 · 成长股/债券",
+    d: "北京时间 12 月 10 日凌晨，美联储宣布上调联邦基金利率目标区间。最新经济预测显示，官员对 2027 年进一步加息的倾向明显增强，高利率可能持续更久，对高估值科技股和长久期债券不利。",
+    rel: "关联持仓：广发纳指100ETF联接", src: "中国金融信息网", time: "12-10", url: "https://www.cnfin.com/yw-lb/detail/20261210/4507040_1.html" },
+  { t: "黄仁勋在华盛顿 GTC 意外现身，称与政府关系至关重要", impact: "neutral", tag: "不确定 · AI 算力/出口管制",
+    d: "此前黄仁勋刚接受美国国会就芯片出口管制的闭门问询。英伟达上一财季营收达 1158 亿美元、同比增长 103%，需求强劲，但监管和出口管制压力同步上升。",
+    rel: "关联持仓：英伟达、半导体ETF", src: "腾讯新闻", time: "12-03", url: "https://news.qq.com/rain/a/20261203A059ZN00" },
+  { t: "油价跌至四个月低位，需求担忧压过中东供应风险", impact: "bear", tag: "利空 · 原油/能源",
+    d: "12 月 15 日布伦特原油跌至约 83.5 美元/桶，为 8 月以来最低。中美贸易摩擦可能拖累全球增长，美国与伊朗冲突缓和的预期也在削弱地缘溢价。",
+    rel: "", src: "Investing.com / Reuters", time: "12-15", url: "https://ca.investing.com/news/commodities-news/oil-slips-on-surplus-concerns-even-as-saudi-arabia-cuts-output-5013050" },
+  { t: "中央经济工作会议：实施适度宽松的货币政策，明年综合运用降准降息", impact: "bull", tag: "利多 · A 股/内需",
+    d: "会议提出积极的财政政策和适度宽松的货币政策，强调扩大内需、优化消费品以旧换新、深入推进“人工智能+”，并要求努力稳住房地产市场。",
+    rel: "关联持仓：沪深300、贵州茅台", src: "新华网", time: "12-10", url: "https://www.xinhuanet.com/20261210/e77fd5e268c54761afcfba0df66cf191/c.html" },
+];
+const markets = {
+  "A股": [["上证指数",3412.56,0.42],["深证成指",10856.3,-0.18],["创业板指",2201.7,-0.65],["沪深300",3986.4,0.21],["科创50",1012.8,1.12]],
+  "港股": [["恒生指数",20345.1,0.88],["恒生科技",4512.6,1.45]],
+  "美股": [["道琼斯",44210.5,-0.12],["纳斯达克",19876.3,1.05],["标普500",6012.8,0.38],["费城半导体",5320.4,2.1]],
+  "其他": [["美元/人民币",7.1235,-0.08],["美元指数",104.25,-0.21],["黄金(盎司)",2645.3,-0.45],["WTI原油",71.82,3.12],["10Y美债",4.32,1.4],["比特币",96520,2.3]],
+};
+let holdings = [
+  { platform:"支付宝", type:"场外基金", code:"110020", name:"易方达沪深300联接A", qty:12000, cost:1.652, price:1.718, chg:0.21, ccy:"CNY" },
+  { platform:"支付宝", type:"场外基金", code:"270042", name:"广发纳指100ETF联接", qty:8000, cost:3.95, price:4.612, chg:1.05, ccy:"CNY", stale:true },
+  { platform:"天天基金", type:"场外基金", code:"000216", name:"华安黄金ETF联接A", qty:15000, cost:2.21, price:2.486, chg:-0.45, ccy:"CNY", stale:true },
+  { platform:"华泰证券", type:"场内基金", code:"512480", name:"半导体ETF", qty:20000, cost:1.12, price:1.036, chg:1.86, ccy:"CNY" },
+  { platform:"华泰证券", type:"股票", code:"600519", name:"贵州茅台", qty:100, cost:1580, price:1532.5, chg:-0.32, ccy:"CNY" },
+  { platform:"富途", type:"股票", code:"NVDA", name:"英伟达", qty:50, cost:118.4, price:142.6, chg:2.35, ccy:"USD" },
+  { platform:"富途", type:"股票", code:"00700", name:"腾讯控股", qty:300, cost:368, price:412.8, chg:1.2, ccy:"HKD" },
+  { platform:"招商银行", type:"其他", code:"—", name:"朝朝宝（货币）", qty:50000, cost:1, price:1, chg:0.005, ccy:"CNY" },
+];
+
+// ---------- 工具 ----------
+const $ = s => document.querySelector(s);
+const fmt = (n, d=2) => n.toLocaleString("zh-CN", { minimumFractionDigits:d, maximumFractionDigits:d });
+const sign = n => (n > 0 ? "+" : "") ;
+const cls = n => n > 0 ? "up" : n < 0 ? "down" : "";
+const COLORS = ["#4f8cff","#f5a524","#a46bff","#19c2c2","#ff7aa2","#8bc34a","#ff8a3d"];
+function toast(m) { const t=$("#toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",1800); }
+function openModal(id){ document.getElementById(id).classList.add("show"); }
+function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target===m) m.classList.remove("show"); }));
+function seeded(seed){ let s=seed; return ()=> (s = (s*9301+49297)%233280)/233280; }
+function sparkline(seed, trend, w=200, h=36) {
+  const r = seeded(seed), pts=[]; let v=50;
+  for (let i=0;i<30;i++){ v += (r()-0.5)*6 + trend*0.4; pts.push(v); }
+  const min=Math.min(...pts), max=Math.max(...pts);
+  return pts.map((p,i)=>`${(i/29*w).toFixed(1)},${(h-(p-min)/(max-min||1)*(h-4)-2).toFixed(1)}`).join(" ");
+}
+
+// ---------- 渲染 ----------
+$("#today").textContent = new Date().toLocaleDateString("zh-CN", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
+
+$("#news-list").innerHTML = news.map((n,i)=>`
+  <div class="news-item">
+    <h4>${i+1}. <a class="news-title" href="${n.url}" target="_blank" rel="noopener noreferrer">${n.t}</a> <span class="impact ${n.impact}">${n.tag}</span></h4>
+    <p>${n.d}</p>
+    <div class="news-meta"><span class="rel">${n.rel}</span><span>${n.time} · <a class="news-src" href="${n.url}" target="_blank" rel="noopener noreferrer">${n.src} ↗</a></span></div>
+  </div>`).join("");
+
+let curMkt = "全部";
+function renderMarket() {
+  $("#mkt-tabs").innerHTML = ["全部", ...Object.keys(markets)].map(k=>`<button class="btn ${k===curMkt?'active':''}" data-m="${k}">${k}</button>`).join("");
+  const list = Object.entries(markets).filter(([k])=>curMkt==="全部"||k===curMkt).flatMap(([k,v])=>v.map(x=>[k,...x]));
+  $("#mkt-grid").innerHTML = list.map(([g,name,px,chg],i)=>`
+    <div class="mkt-card">
+      <div class="name"><span>${name}</span><span>${g}</span></div>
+      <div class="px ${cls(chg)}">${fmt(px, px<10?4:2)}</div>
+      <div class="chg ${cls(chg)}">${sign(chg)}${chg.toFixed(2)}%</div>
+      <svg viewBox="0 0 200 36" preserveAspectRatio="none"><polyline fill="none" stroke="var(--${chg>=0?'up':'down'})" stroke-width="1.5" points="${sparkline(name.length*31+i, chg)}"/></svg>
+    </div>`).join("");
+  document.querySelectorAll("#mkt-tabs button").forEach(b=>b.onclick=()=>{ curMkt=b.dataset.m; renderMarket(); });
+}
+
+let sortKey = "value", sortDir = -1;
+function calc(h) {
+  const fx = FX[h.ccy], value = h.qty*h.price*fx, costV = h.qty*h.cost*fx;
+  return { ...h, value, pnl: value-costV, ret: (h.price/h.cost-1)*100, today: value - value/(1+h.chg/100) };
+}
+function donut(el, lg, groups, total) {
+  let acc=0; const segs=[];
+  const entries = Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+  entries.forEach(([k,v],i)=>{ const p=v/total*100; segs.push(`${COLORS[i%COLORS.length]} ${acc}% ${acc+p}%`); acc+=p; });
+  $(el).style.background = `conic-gradient(${segs.join(",")})`;
+  $(lg).innerHTML = entries.map(([k,v],i)=>`<div><i style="background:${COLORS[i%COLORS.length]}"></i>${k}<span>${(v/total*100).toFixed(1)}%</span></div>`).join("");
+}
+function renderPortfolio() {
+  const all = holdings.map(calc);
+  const total = all.reduce((s,h)=>s+h.value,0), pnl = all.reduce((s,h)=>s+h.pnl,0), today = all.reduce((s,h)=>s+h.today,0);
+  const cost = total - pnl;
+  $("#kpis").innerHTML = [
+    ["总资产 (¥)", fmt(total), ""],
+    ["今日盈亏", sign(today)+fmt(today), cls(today)],
+    ["累计盈亏", sign(pnl)+fmt(pnl), cls(pnl)],
+    ["累计收益率", sign(pnl)+(pnl/cost*100).toFixed(2)+"%", cls(pnl)],
+  ].map(([l,v,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join("");
+
+  const fp = $("#f-platform").value, ft = $("#f-type").value;
+  const rows = all.filter(h=>(!fp||h.platform===fp)&&(!ft||h.type===ft))
+    .sort((a,b)=> (typeof a[sortKey]==="string" ? a[sortKey].localeCompare(b[sortKey]) : a[sortKey]-b[sortKey]) * sortDir);
+  $("#pf-tbody").innerHTML = rows.map(h=>`<tr>
+    <td>${h.name}<span class="code">${h.code} · ${h.type}</span></td>
+    <td>${h.platform}</td>
+    <td>${fmt(h.price, h.price<10?4:2)} ${h.ccy!=="CNY"?`<small style="color:var(--muted)">${h.ccy}</small>`:""}${h.stale?'<br><span class="stale">12-02 净值</span>':""}</td>
+    <td class="${cls(h.chg)}">${sign(h.chg)}${h.chg.toFixed(2)}%</td>
+    <td>${fmt(h.value)}</td>
+    <td class="${cls(h.pnl)}">${sign(h.pnl)}${fmt(h.pnl)}</td>
+    <td class="${cls(h.ret)}">${sign(h.ret)}${h.ret.toFixed(2)}%</td></tr>`).join("");
+
+  const byType={}, byPlat={};
+  all.forEach(h=>{ byType[h.type]=(byType[h.type]||0)+h.value; byPlat[h.platform]=(byPlat[h.platform]||0)+h.value; });
+  donut("#donut-type","#lg-type",byType,total);
+  donut("#donut-plat","#lg-plat",byPlat,total);
+
+  const pts = sparkline(7, 1.2, 300, 120);
+  $("#nav-chart").innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity=".35"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></linearGradient></defs>
+    <polygon fill="url(#g)" points="0,120 ${pts} 300,120"/><polyline fill="none" stroke="#4f8cff" stroke-width="2" points="${pts}"/>`;
+}
+function initFilters() {
+  const plats=[...new Set(holdings.map(h=>h.platform))], types=[...new Set(holdings.map(h=>h.type))];
+  $("#f-platform").innerHTML = `<option value="">全部平台</option>`+plats.map(p=>`<option>${p}</option>`).join("");
+  $("#f-type").innerHTML = `<option value="">全部类型</option>`+types.map(p=>`<option>${p}</option>`).join("");
+}
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortDir = sortKey===k ? -sortDir : -1; sortKey=k; renderPortfolio(); });
+$("#f-platform").onchange = $("#f-type").onchange = renderPortfolio;
+
+function addHolding() {
+  const g = id => document.getElementById(id).value.trim();
+  const qty=+g("a-qty"), cost=+g("a-cost");
+  if (!g("a-name") || !qty || !cost) return toast("请填写名称、份额和成本价");
+  holdings.push({ platform:g("a-platform")||"未分类", type:g("a-type"), code:g("a-code")||"—", name:g("a-name"), qty, cost, price:cost, chg:0, ccy:g("a-ccy") });
+  closeModal("m-add"); initFilters(); renderPortfolio(); toast("已添加（仅本页面，刷新后丢失）");
+}
+
+$("#color-toggle").onclick = e => {
+  document.body.classList.toggle("west");
+  e.target.textContent = document.body.classList.contains("west") ? "绿涨红跌" : "红涨绿跌";
+};
+
+renderMarket(); initFilters(); renderPortfolio();
+</script>
+</body>
+</html>

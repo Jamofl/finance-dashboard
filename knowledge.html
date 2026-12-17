@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识点大全 · 投资助手</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171d24; --panel2:#1e262f; --border:#2a333d; --text:#e6e9ed; --muted:#8b96a3; --accent:#4f8cff; --warn:#f5a524; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:76px; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); font-size:15px; line-height:1.75; }
+  a { color:var(--accent); text-decoration:none; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(15,20,25,.94); backdrop-filter:blur(8px); z-index:20; }
+  header h1 { font-size:17px; } header h1 span { color:var(--accent); }
+  .btn { background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; display:inline-block; }
+  .btn:hover { border-color:var(--accent); }
+  .layout { max-width:1180px; margin:0 auto; padding:24px; display:grid; grid-template-columns:260px 1fr; gap:28px; }
+  aside { position:sticky; top:76px; align-self:start; max-height:calc(100vh - 100px); overflow:auto; padding-right:6px; }
+  #q { width:100%; background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 10px; margin-bottom:12px; font-size:14px; }
+  .toc-ch > a { display:block; padding:6px 8px; border-radius:6px; color:var(--text); font-weight:600; font-size:14px; }
+  .toc-ch > a:hover, .toc-ch > a.on { background:var(--panel2); color:var(--accent); }
+  .toc-ch ul { list-style:none; margin:2px 0 8px 12px; border-left:1px solid var(--border); }
+  .toc-ch li a { display:block; padding:2px 10px; color:var(--muted); font-size:13px; line-height:1.6; }
+  .toc-ch li a:hover { color:var(--text); }
+  .hero { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:22px; }
+  .hero h2 { font-size:22px; margin-bottom:6px; } .hero p { color:var(--muted); font-size:14px; }
+  .chapter { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px 24px; margin-bottom:20px; }
+  .chapter > h2 { font-size:19px; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:6px; }
+  .chapter > h2 small { color:var(--muted); font-weight:normal; font-size:13px; margin-left:8px; }
+  .sec { padding-top:14px; }
+  .sec h3 { font-size:16px; color:var(--accent); margin-bottom:4px; }
+  .sec p, .sec li { color:#cfd5dc; }
+  .sec ul { margin:4px 0 4px 20px; }
+  .sec .tip { display:block; background:rgba(245,165,36,.08); border-left:3px solid var(--warn); padding:6px 12px; border-radius:6px; margin-top:6px; font-size:14px; }
+  b { color:#fff; }
+  table.g { width:100%; border-collapse:collapse; margin-top:6px; font-size:14px; }
+  table.g td, table.g th { border-bottom:1px solid var(--border); padding:7px 8px; text-align:left; vertical-align:top; }
+  table.g th { color:var(--muted); font-weight:normal; width:28%; }
+  .hide { display:none !important; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 0 40px; }
+  #toc-toggle { display:none; }
+  @media (max-width:860px) {
+    .layout { grid-template-columns:1fr; padding:14px; gap:14px; }
+    aside { position:static; max-height:none; }
+    #toc-toggle { display:inline-block; margin-bottom:10px; }
+    #toc-wrap { display:none; } #toc-wrap.open { display:block; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:6px; }
+    .chapter { padding:16px; } header { padding:12px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 <span>知识点大全</span></h1>
+  <a class="btn" href="index.html">← 返回 Dashboard</a>
+</header>
+
+<div class="layout">
+  <aside>
+    <button class="btn" id="toc-toggle">☰ 目录</button>
+    <div id="toc-wrap">
+      <input id="q" type="search" placeholder="搜索知识点，如：复利、PE、定投">
+      <nav id="toc"></nav>
+    </div>
+  </aside>
+  <main>
+    <div class="hero">
+      <h2>理财与投资基础知识</h2>
+      <p>共 <span id="n-ch"></span> 章 · <span id="n-sec"></span> 个知识点。按顺序读是一条完整的入门路径，可以用目录或搜索直接跳转。</p>
+    </div>
+    <div id="content"></div>
+    <div class="empty hide" id="empty">没有找到相关内容</div>
+  </main>
+</div>
+<footer>以上内容仅供学习参考，不构成投资建议 · 具体税费和规则以最新官方政策为准</footer>
+
+<script>
+const chapters = [
+{ id:"c1", title:"第 1 章 理财基础概念", sections:[
+  { t:"什么是理财", p:["理财是对收入、支出、资产和负债的整体规划，目标是在控制风险的前提下，让资产长期保值增值，并满足生活目标（买房、教育、养老等）。理财 ≠ 买产品，先有预算和储蓄，才有可投资的钱。"] },
+  { t:"复利：长期投资的核心", p:["复利是利息再生利息。本金 × (1 + 收益率)<sup>年数</sup>。例：10 万元年化 7%，10 年约 19.7 万，30 年约 76.1 万。<b>时间越长，复利效果越显著</b>。","<span class='tip'>72 法则：用 72 ÷ 年化收益率(%) ≈ 本金翻倍所需年数。年化 6% 约 12 年翻倍。</span>"] },
+  { t:"通货膨胀与实际收益", p:["通胀会让钱变“薄”。<b>实际收益率 ≈ 名义收益率 − 通胀率</b>。存款利率 2%、通胀 3%，实际购买力每年缩水约 1%。"] },
+  { t:"风险与收益的关系", p:["一般来说，预期收益越高，波动和亏损的可能性越大。没有“又高又稳”的产品。承诺保本高收益的产品要高度警惕。"] },
+  { t:"流动性", p:["指资产变现的速度和成本。活期存款、货币基金流动性高；定期存款提前支取要损失利息；房产、私募变现慢。配置时要匹配资金的使用时间。"] },
+  { t:"应急金", p:["建议留存 <b>3–6 个月的生活开支</b>放在活期或货币基金，用于失业、疾病等意外。应急金不用于投资，也不追求收益。"] },
+]},
+{ id:"c2", title:"第 2 章 资产配置", sections:[
+  { t:"大类资产", p:["现金类（存款、货币基金）、固定收益类（债券、债基）、权益类（股票、股基）、另类资产（黄金、商品、房地产 REITs 等）。不同大类的涨跌周期不同，组合起来可以降低整体波动。"] },
+  { t:"为什么要分散", p:["“不要把鸡蛋放在同一个篮子里”。分散不是买得越多越好，而是买<b>相关性低</b>的资产。同类产品买十只往往等于买一只。"] },
+  { t:"常见配置思路", ul:["<b>年龄法则</b>：权益占比 ≈ 100 − 年龄（保守）或 120 − 年龄（积极）","<b>四笔钱</b>：要花的钱（短期支出）、保命的钱（保险、应急）、生钱的钱（投资）、保本升值的钱（稳健理财）","<b>核心 + 卫星</b>：核心用宽基指数长期持有，卫星配置少量行业或主题"] },
+  { t:"再平衡", p:["长期持有后，涨得多的资产占比会上升，风险随之增加。每半年或一年把比例调回目标，或某类偏离超过 5 个百分点时调整。再平衡本质上是“高卖低买”的纪律。"] },
+]},
+{ id:"c3", title:"第 3 章 存款与固定收益", sections:[
+  { t:"银行存款", p:["活期、定期、大额存单。存款受存款保险保护，<b>同一银行同一储户本息合计 50 万元以内全额赔付</b>。"] },
+  { t:"货币基金", p:["投资于短期债券、同业存单等，风险很低、流动性好，收益通常略高于活期。注意：不是保本产品，七日年化收益率会随市场波动。"] },
+  { t:"债券基础", ul:["<b>票面利率</b>：每年按面值支付的利息","<b>到期收益率(YTM)</b>：持有到期的实际年化回报","<b>信用风险</b>：发行人违约的可能，国债最低、城投和企业债较高","<b>久期</b>：衡量债券价格对利率变动的敏感度，久期越长，利率变化时价格波动越大"] },
+  { t:"利率与债券价格", p:["<b>利率上升，已发行债券价格下跌；利率下降，债券价格上涨</b>。所以降息周期里长久期债基往往表现较好，加息周期则相反。"] },
+  { t:"债券基金 vs 直接买债", p:["债基有专业管理和分散，但净值会波动，没有“到期保本”的概念；直接持有到期的债券，不违约时本息确定。"] },
+]},
+{ id:"c4", title:"第 4 章 基金投资", sections:[
+  { t:"基金分类", ul:["<b>货币基金</b>：低风险","<b>债券基金</b>：中低风险","<b>混合基金</b>：股债都买，风险不一","<b>股票基金</b>：高风险高波动","<b>QDII</b>：投资境外市场，受额度和汇率影响","<b>FOF</b>：基金中的基金"] },
+  { t:"主动基金与指数基金", p:["主动基金靠基金经理选股，目标是跑赢基准，费率较高；指数基金跟踪指数，费率低、透明，适合作为长期核心配置。长期来看，多数主动基金难以持续跑赢指数。"] },
+  { t:"ETF 与场外基金", table:[["ETF（场内）","在交易所像股票一样实时买卖，费率低，需要证券账户"],["场外基金","通过银行、支付宝、天天基金等申购赎回，按当日收盘后公布的净值成交"],["ETF 联接基金","场外渠道买入、主要投资于对应 ETF，适合没有证券账户的人"]] },
+  { t:"费用", p:["包括申购费、赎回费、管理费、托管费。管理费和托管费每日从净值中扣除，看不到但长期影响很大。<b>持有期越短，赎回费越高</b>，频繁买卖会吃掉收益。"] },
+  { t:"定投", p:["按固定周期投入固定金额，自动在高位少买、低位多买，摊平成本，适合没有时间盯盘的上班族。","<span class='tip'>定投不是“稳赚”，在单边下跌中会持续亏损。关键是选择长期向上的资产，并坚持足够长的时间；止盈和暂停规则要提前定好。</span>"] },
+  { t:"如何看基金", ul:["<b>最大回撤</b>：历史上最惨的时候跌了多少，判断自己能否承受","<b>夏普比率</b>：每承担一份风险获得的超额收益","<b>规模</b>：过小有清盘风险，过大可能影响灵活性","<b>基金经理稳定性与风格是否漂移</b>","<b>跟踪误差</b>（指数基金）：越小越好"] },
+]},
+{ id:"c5", title:"第 5 章 股票投资", sections:[
+  { t:"股票是什么", p:["股票代表公司的一部分所有权。收益来自<b>股价上涨（资本利得）</b>和<b>分红（股息）</b>。公司破产时，股东最后受偿，可能血本无归。"] },
+  { t:"A 股交易规则", ul:["<b>T+1</b>：当天买入的股票下一个交易日才能卖出","<b>涨跌幅限制</b>：主板 10%，创业板、科创板 20%，北交所 30%，ST 股 5%","<b>交易时间</b>：9:30–11:30、13:00–15:00（集合竞价另计）","<b>最小单位</b>：买入以 100 股（1 手）为单位"] },
+  { t:"港股与美股的差异", ul:["港股、美股均为 T+0，没有涨跌幅限制","港股一手股数由公司决定，美股可买零股","美股有盘前盘后交易，需注意汇率和时差","境外投资的分红税和资本利得税规则不同，要提前了解"] },
+  { t:"常用估值指标", table:[["市盈率 PE","股价 ÷ 每股收益。越低相对越便宜，但要比较同行业，周期股不适合单看 PE"],["市净率 PB","股价 ÷ 每股净资产。常用于银行、地产等重资产行业"],["ROE","净利润 ÷ 净资产，衡量股东回报效率，长期稳定在 15% 以上的公司通常较优质"],["股息率","每股分红 ÷ 股价，适合关注现金回报的投资者"],["PEG","PE ÷ 盈利增速，用于评估成长股的估值是否合理"]] },
+  { t:"基本面与技术面", p:["基本面看公司盈利、行业、护城河、管理层，决定“买什么”；技术面看价格、成交量、趋势，辅助判断“什么时候买”。两者不是对立的，但个人投资者最容易犯的错误是只看短期价格。"] },
+  { t:"财报怎么看", ul:["<b>利润表</b>：收入、成本、净利润，看增长和利润率","<b>资产负债表</b>：资产、负债，看负债率和偿债能力","<b>现金流量表</b>：经营现金流是否为正，<b>比利润更难造假</b>"] },
+]},
+{ id:"c6", title:"第 6 章 宏观经济与市场", sections:[
+  { t:"常用宏观指标", table:[["GDP","一国一定时期内生产的商品和服务总价值，衡量经济增速"],["CPI","居民消费价格指数，衡量通胀"],["PPI","工业品出厂价格指数，反映上游成本和工业景气度"],["PMI","采购经理指数，50 为荣枯线，高于 50 代表扩张"],["社融 / M2","反映市场上的资金总量和信用扩张"],["非农就业","美国每月就业数据，是美联储决策的重要参考"]] },
+  { t:"利率与货币政策", p:["央行通过利率、存款准备金率、公开市场操作调节流动性。<b>降息降准 → 资金成本下降 → 通常利好股票和债券；加息收紧 → 资金成本上升 → 对高估值成长股压力较大</b>。"] },
+  { t:"美联储为什么重要", p:["美元是全球主要储备货币，美联储的利率决策会影响全球资金流向、美债收益率、汇率和各国资产价格。市场既看当前利率，也看<b>点阵图和对未来路径的指引</b>。"] },
+  { t:"汇率", p:["人民币对美元升值，意味着同样的人民币能换更多美元，持有美元资产的人民币计价收益会减少；反之亦然。投资境外资产，除了资产本身的涨跌，还要承担汇率波动。"] },
+  { t:"经济周期与资产轮动", p:["简化的美林时钟：<b>复苏期</b>股票占优，<b>过热期</b>大宗商品占优，<b>滞胀期</b>现金和黄金占优，<b>衰退期</b>债券占优。现实中周期划分并不清晰，只能作为思考框架，不能当作择时工具。"] },
+  { t:"地缘政治与事件冲击", p:["战争、选举、关税、制裁等会通过<b>风险偏好、供应链、大宗商品价格、汇率</b>影响市场。短期情绪波动大，但长期仍由盈利和流动性决定。事件发生后，先问：它会改变企业盈利吗？影响是一次性还是持续的？"] },
+]},
+{ id:"c7", title:"第 7 章 风险管理", sections:[
+  { t:"波动、回撤与风险承受能力", p:["波动是价格的上下起伏，回撤是从高点下跌的幅度。风险承受能力包括<b>心理承受力</b>（跌 20% 睡不睡得着）和<b>客观承受力</b>（收入、负债、投资期限）。投资前先问自己最多能亏多少。"] },
+  { t:"仓位管理", p:["仓位决定了你能不能活到下一个行情。不要满仓，也不要把短期要用的钱投入高波动资产。分批建仓比一次性买入更能平滑成本。"] },
+  { t:"杠杆风险", p:["融资融券、配资、期货等杠杆放大收益也放大亏损，下跌时可能被强制平仓，亏光本金甚至欠债。新手应当避免。"] },
+  { t:"止盈与止损", p:["事先设定规则，如达到目标收益分批卖出，或判断逻辑被证伪时离场。没有规则，决策就会被情绪主导。"] },
+  { t:"黑天鹅与尾部风险", p:["小概率但冲击极大的事件。应对方式不是预测，而是<b>留足安全垫、分散资产、不过度集中、不使用杠杆</b>。"] },
+  { t:"常见骗局", ul:["承诺保本高收益、稳赚不赔","“内幕消息”“老师带单”“荐股群”","虚拟货币、外汇、期权的“稳定盈利”平台","以养老、投资为名的非法集资","提示：不明来源的链接、要求转账到个人账户的，都应拒绝"] },
+]},
+{ id:"c8", title:"第 8 章 行为金融与投资心理", sections:[
+  { t:"损失厌恶", p:["同样金额，亏损带来的痛苦大于盈利带来的快乐，导致人们过早卖出盈利股票、长期死拿亏损股票（“割盈留亏”）。"] },
+  { t:"羊群效应与追涨杀跌", p:["看到别人赚钱就冲进去，大跌时又恐慌出逃，往往买在高点、卖在低点。<b>基金投资者的平均收益通常低于基金本身的收益</b>，主要就是因为择时。"] },
+  { t:"锚定效应与沉没成本", p:["把买入成本当成“应该回到的价位”，或因为已经亏了很多而不愿意止损。过去的成本是沉没成本，决策只应该看未来的预期。"] },
+  { t:"过度自信", p:["高估自己的判断能力，频繁交易，增加成本。研究显示，换手率越高的个人投资者，长期收益越低。"] },
+  { t:"如何对抗", ul:["写下投资计划和卖出理由，事后复盘","使用定投、自动再平衡等机制减少情绪参与","降低看账户的频率","用不影响生活的钱投资"] },
+]},
+{ id:"c9", title:"第 9 章 账户、税费与养老", sections:[
+  { t:"常见账户", table:[["银行账户","存款、银行理财、基金代销"],["证券账户","买卖股票、ETF、债券，A 股需要开通"],["基金销售平台","支付宝、天天基金、银行 App 等，买卖场外基金"],["港美股账户","通过持牌券商开户，需要跨境资金和税务申报意识"],["个人养老金账户","参加个人养老金制度，在银行或平台开立"]] },
+  { t:"交易成本", ul:["<b>佣金</b>：证券公司收取，可协商，通常很低","<b>印花税</b>：A 股卖出时单边收取，当前税率 0.05%（以最新政策为准）","<b>过户费</b>、基金申赎费、管理费","<b>汇兑成本</b>：投资境外资产的换汇点差"] },
+  { t:"个人养老金", p:["个人养老金制度允许每人每年缴存上限 12000 元，参加后可享受个人所得税优惠，投资于指定的储蓄、理财、保险和基金产品，一般达到规定条件后才能领取。具体额度和政策以官方最新规定为准。"] },
+  { t:"基本养老与企业年金", p:["养老体系分三支柱：<b>基本养老保险</b>（第一支柱）、<b>企业年金/职业年金</b>（第二支柱）、<b>个人养老金</b>（第三支柱）。养老金缺口要提前规划，不能只依赖单一来源。"] },
+  { t:"税务提示", p:["境内公募基金、股票的资本利得，个人目前暂免征收个人所得税，股息红利按持股时间有差别化征税；境外投资的税务较复杂，涉及外汇申报和境外税，建议咨询专业人士。"] },
+]},
+{ id:"c10", title:"第 10 章 保险与家庭财务规划", sections:[
+  { t:"保险的作用", p:["保险是<b>转移风险</b>，不是投资。先保障再投资：用小钱覆盖大概率的小风险和小概率的大风险。"] },
+  { t:"四类基础保险", table:[["医疗险","报销住院、手术等医疗费用，通常一年一续，保额高、保费低"],["重疾险","确诊约定疾病后一次性赔付，用于收入损失和康复费用"],["意外险","身故、伤残、意外医疗，保费低"],["寿险","身故/全残赔付，家庭经济支柱需要考虑，保额覆盖负债和家庭未来开支"]] },
+  { t:"家庭资产负债表", p:["列出<b>资产</b>（现金、投资、房产）和<b>负债</b>（房贷、车贷、信用卡），净资产 = 资产 − 负债。每年盘点一次，是做任何规划的起点。"] },
+  { t:"负债管理", p:["优先偿还高息负债（信用卡、消费贷）。房贷利率较低时，提前还贷还是投资，要比较“投资预期收益率”和“房贷利率”，并考虑流动性和风险。"] },
+  { t:"人生阶段与目标", p:["单身期积累技能和第一桶金；成家期配置保险、购房、教育金；中年期重点是养老和资产保值；退休期注重现金流和风险控制。"] },
+]},
+{ id:"c11", title:"第 11 章 常用术语表", sections:[
+  { t:"术语速查", table:[["牛市 / 熊市","价格持续上涨 / 持续下跌的市场阶段"],["多头 / 空头","看涨 / 看跌的一方"],["做空","先借入卖出，价格下跌后买回归还，赚取差价"],["IPO","首次公开募股，公司首次向公众发行股票"],["市值","股价 × 总股本"],["流通盘","可在市场自由交易的股份"],["换手率","一定时间内成交股数 ÷ 流通股数，反映交易活跃度"],["北向资金","通过沪深港通流入 A 股的境外资金"],["净值","基金每份额的价值，按每日收盘后计算"],["年化收益率","把一段时间的收益折算成一年的收益率"],["最大回撤","一段时间内从最高点到最低点的最大跌幅"],["夏普比率","每单位总风险对应的超额收益"],["Beta / Alpha","Beta 是市场整体的贡献，Alpha 是超额收益"],["REITs","不动产投资信托，投资底层不动产并分红"],["LPR","贷款市场报价利率，是房贷等贷款利率的定价基准"],["MLF / 逆回购","央行向金融机构提供资金的货币政策工具"]] },
+]},
+];
+
+const $ = s => document.querySelector(s);
+const secId = (c, i) => `${c.id}-s${i+1}`;
+
+function renderSec(c, s, i) {
+  let body = "";
+  if (s.p) body += s.p.map(x => `<p>${x}</p>`).join("");
+  if (s.ul) body += `<ul>${s.ul.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  if (s.table) body += `<table class="g">${s.table.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
+  return `<div class="sec" id="${secId(c,i)}"><h3>${s.t}</h3>${body}</div>`;
+}
+
+$("#content").innerHTML = chapters.map(c => `
+  <section class="chapter" id="${c.id}">
+    <h2>${c.title}<small>${c.sections.length} 个知识点</small></h2>
+    ${c.sections.map((s,i) => renderSec(c, s, i)).join("")}
+  </section>`).join("");
+
+$("#toc").innerHTML = chapters.map(c => `
+  <div class="toc-ch" data-ch="${c.id}">
+    <a href="#${c.id}">${c.title}</a>
+    <ul>${c.sections.map((s,i) => `<li data-sec="${secId(c,i)}"><a href="#${secId(c,i)}">${s.t}</a></li>`).join("")}</ul>
+  </div>`).join("");
+
+$("#n-ch").textContent = chapters.length;
+$("#n-sec").textContent = chapters.reduce((n, c) => n + c.sections.length, 0);
+
+$("#toc-toggle").onclick = () => $("#toc-wrap").classList.toggle("open");
+document.querySelectorAll("#toc a").forEach(a => a.addEventListener("click", () => $("#toc-wrap").classList.remove("open")));
+
+$("#q").addEventListener("input", e => {
+  const k = e.target.value.trim().toLowerCase();
+  let any = false;
+  chapters.forEach(c => {
+    let chHit = false;
+    c.sections.forEach((s, i) => {
+      const id = secId(c, i);
+      const hit = !k || document.getElementById(id).textContent.toLowerCase().includes(k) || c.title.toLowerCase().includes(k);
+      document.getElementById(id).classList.toggle("hide", !hit);
+      document.querySelector(`#toc li[data-sec="${id}"]`).classList.toggle("hide", !hit);
+      chHit = chHit || hit;
+    });
+    document.getElementById(c.id).classList.toggle("hide", !chHit);
+    document.querySelector(`#toc .toc-ch[data-ch="${c.id}"]`).classList.toggle("hide", !chHit);
+    any = any || chHit;
+  });
+  $("#empty").classList.toggle("hide", any);
+});
+
+const obs = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) {
+    document.querySelectorAll(".toc-ch > a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+  }
+}), { rootMargin: "-20% 0px -70% 0px" });
+document.querySelectorAll(".chapter").forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
