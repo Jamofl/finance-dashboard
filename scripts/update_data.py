@@ -10,12 +10,12 @@ BJ = timezone(timedelta(hours=8))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; finance-dashboard/1.0)"}
 
 MARKETS = {
-    "A股": [("上证指数", "000001.SS"), ("深证成指", "399001.SZ"), ("创业板指", "399006.SZ"),
-            ("沪深300", "000300.SS"), ("科创50", "000688.SS")],
-    "港股": [("恒生指数", "^HSI"), ("恒生科技", "^HSTECH")],
-    "美股": [("道琼斯", "^DJI"), ("纳斯达克", "^IXIC"), ("标普500", "^GSPC"), ("费城半导体", "^SOX")],
-    "其他": [("美元/人民币", "CNY=X"), ("美元指数", "DX-Y.NYB"), ("黄金(盎司)", "GC=F"),
-            ("WTI原油", "CL=F"), ("10Y美债(%)", "^TNX"), ("比特币", "BTC-USD")],
+    "A股": [("上证指数", "000001.SS", None), ("深证成指", "399001.SZ", None), ("创业板指", "399006.SZ", "0.399006"),
+            ("沪深300", "000300.SS", "1.000300"), ("科创50", "000688.SS", "1.000688")],
+    "港股": [("恒生指数", "^HSI", None), ("恒生科技", "^HSTECH", "124.HSTECH")],
+    "美股": [("道琼斯", "^DJI", None), ("纳斯达克", "^IXIC", None), ("标普500", "^GSPC", None), ("费城半导体", "^SOX", None)],
+    "其他": [("美元/人民币", "CNY=X", None), ("美元指数", "DX-Y.NYB", None), ("黄金(盎司)", "GC=F", None),
+            ("WTI原油", "CL=F", None), ("10Y美债(%)", "^TNX", None), ("比特币", "BTC-USD", None)],
 }
 
 NEWS_QUERIES = [
@@ -53,16 +53,36 @@ def quote(symbol):
     }
 
 
+def quote_em(secid):
+    """东方财富日 K 备用接口，返回与 quote() 相同的结构。"""
+    url = ("https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + secid
+           + "&ut=fa5fd1943c7b386f172d6893dbfba10b&fields1=f1,f2,f3&fields2=f51,f53"
+           + "&klt=101&fqt=0&end=20500101&lmt=22")
+    kl = json.loads(get(url))["data"]["klines"]
+    pts = [(k.split(",")[0], float(k.split(",")[1])) for k in kl]
+    if len(pts) < 2:
+        raise ValueError("not enough data")
+    return {"price": round(pts[-1][1], 4), "chg": round((pts[-1][1] / pts[-2][1] - 1) * 100, 2),
+            "date": pts[-1][0], "spark": [round(c, 4) for _, c in pts]}
+
+
 def build_market():
     groups, ok = {}, 0
     for group, items in MARKETS.items():
         rows = []
-        for name, sym in items:
-            try:
-                rows.append({"name": name, **quote(sym)})
+        for name, sym, em in items:
+            row = None
+            for label, fn in (("yahoo", lambda: quote(sym)), ("eastmoney", lambda: quote_em(em) if em else None)):
+                try:
+                    row = fn()
+                    if row:
+                        break
+                except Exception as e:
+                    print(f"[market] {name} via {label} failed: {e}", file=sys.stderr)
+            if row:
                 ok += 1
-            except Exception as e:
-                print(f"[market] {name} ({sym}) failed: {e}", file=sys.stderr)
+                rows.append({"name": name, **row})
+            else:
                 rows.append({"name": name, "price": None, "chg": None, "date": None, "spark": []})
         groups[group] = rows
     if ok == 0:
